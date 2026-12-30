@@ -18,7 +18,7 @@ This document summarizes the key technical and domain-specific learnings from th
 ### Domain Learnings:
 - **Quantization/Discretization**: Continuous data like FICO scores (400-850) are often more useful when grouped into discrete "Ratings" (1-10) for business decisions and regulatory reporting.
 - **Log-Likelihood Maximization**: Using log-likelihood for bucketing ensures that the resulting groups are statistically distinct. It optimizes the boundaries such that the probability of default within each bucket is as homogeneous as possible.
-- **Monotonicity**: A key requirement for a valid credit rating scale is that the probability of default should strictly increase as the rating gets worse (Rating 1 -> Rating 10). Our DP-based quantization achieved this perfectly.
+- **Monotonicity**: A valid credit rating scale needs the default rate to rise strictly as the rating gets worse (Rating 1 -> Rating 10). Maximising log-likelihood alone does not guarantee this, so it has to be a rule of the search, together with a minimum group size (here 100 borrowers).
 
 ### Technical Learnings:
 - **Dynamic Programming (DP)**: Solving the bucketing problem using DP allowed us to find the *globally optimal* boundaries across 10,000 records and 374 unique FICO scores.
@@ -27,4 +27,4 @@ This document summarizes the key technical and domain-specific learnings from th
 
 ## Summary of Results
 - **Task 3**: Successfully built a model to estimate loss on individual loans.
-- **Task 4**: Created a robust 10-tier credit rating system where Rating 1 (753-850) has a ~3.2% default rate and Rating 10 (408-519) has a ~66% default rate.
+- **Task 4**: Built a 10-tier rating scale where Rating 1 (FICO 733-850) has a 2.35% default rate and Rating 10 (408-502) has a 72.02% default rate, with the rate rising at every step. The rules are checked by `test_fico_buckets.py`.
